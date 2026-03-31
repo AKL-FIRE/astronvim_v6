@@ -1,5 +1,3 @@
-if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
-
 -- AstroLSP allows you to customize the features in AstroNvim's LSP configuration engine
 -- Configuration documentation can be found with `:h astrolsp`
 -- NOTE: We highly recommend setting up the Lua Language Server (`:LspInstall lua_ls`)
@@ -13,7 +11,7 @@ return {
     -- Configuration table of features provided by AstroLSP
     features = {
       codelens = true, -- enable/disable codelens refresh on start
-      inlay_hints = false, -- enable/disable inlay hints on start
+      inlay_hints = true, -- enable/disable inlay hints on start
       semantic_tokens = true, -- enable/disable semantic token highlighting
     },
     -- customize lsp formatting options
@@ -26,6 +24,7 @@ return {
         },
         ignore_filetypes = { -- disable format on save for specified filetypes
           -- "python",
+          "cpp",
         },
       },
       disabled = { -- disable formatting capabilities for the listed language servers
@@ -43,8 +42,22 @@ return {
     },
     -- customize language server configuration passed to `vim.lsp.config`
     -- client specific configuration can also go in `lsp/` in your configuration root (see `:h lsp-config`)
+    ---@diagnostic disable: missing-fields
     config = {
       -- ["*"] = { capabilities = {} }, -- modify default LSP client settings such as capabilities
+      clangd = {
+        cmd = {
+          "/data00/home/lichangyu/.local/share/nvim/mason/bin/clangd",
+          "-j=32",
+          "--background-index",
+          "--clang-tidy",
+          "--all-scopes-completion",
+          "--completion-style=detailed",
+          "--header-insertion=iwyu",
+          "--pch-storage=memory",
+        },
+        filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+      },
     },
     -- customize how language servers are attached
     handlers = {
@@ -91,6 +104,11 @@ return {
           cond = function(client)
             return client.supports_method "textDocument/semanticTokens/full" and vim.lsp.semantic_tokens ~= nil
           end,
+        },
+        ["grr"] = {
+          function() require("snacks").picker.lsp_references() end,
+          desc = "References of current symbol",
+          cond = "textDocument/references",
         },
       },
     },
