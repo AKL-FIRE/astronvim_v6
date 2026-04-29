@@ -1,6 +1,7 @@
 ---@type LazySpec
 return {
   "olimorris/codecompanion.nvim",
+  enabled = false,
   cmd = { "CodeCompanion", "CodeCompanionChat", "CodeCompanionActions", "CodeCompanionCmd" },
   dependencies = {
     "nvim-lua/plenary.nvim",
